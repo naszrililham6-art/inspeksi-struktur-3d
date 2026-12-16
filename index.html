@@ -8,23 +8,15 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        "three": "https://esm.sh/three@0.160.0",
+        "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/"
       }
     }
   </script>
   <style>
     :root {
       --bg-app: #090b10;
-      --bg-card: #121620;
-      --bg-card-hover: #171c29;
-      --border-subtle: rgba(255, 255, 255, 0.08);
       --text-main: #f3f4f6;
-      --text-muted: #9ca3af;
-      --accent-indigo: #6366f1;
-      --accent-amber: #f59e0b;
-      --accent-rose: #f43f5e;
-      --accent-emerald: #10b981;
     }
 
     * {
@@ -59,14 +51,6 @@
 
     .spec-card-accent-rose {
       border-left: 3px solid #f43f5e;
-    }
-
-    .spec-card-accent-sky {
-      border-left: 3px solid #38bdf8;
-    }
-
-    .spec-card-accent-emerald {
-      border-left: 3px solid #10b981;
     }
 
     #canvas-wrapper {
@@ -113,43 +97,40 @@
 </head>
 <body class="min-h-screen flex flex-col items-center justify-start py-0 md:py-5 px-0 md:px-4">
   <main class="w-full max-w-[460px] bg-[#0b0e15] md:rounded-[28px] md:border md:border-white/10 md:shadow-2xl overflow-hidden flex flex-col">
-    <!-- Viewport 3D / AR -->
     <section id="scene-section" class="relative">
       <video id="ar-video" autoplay playsinline muted></video>
       <div id="canvas-wrapper">
         <div id="three-container"></div>
 
-        <!-- Bar Kontrol Atas -->
         <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 pointer-events-none">
           <div class="flex items-center gap-1.5 pointer-events-auto">
-            <button id="btn-view-portal" class="glass-pill text-[11px] font-medium px-2.5 py-1.5 rounded-full text-white hover:bg-white/15 transition cursor-pointer">
+            <button id="btn-view-portal" type="button" class="glass-pill text-[11px] font-medium px-2.5 py-1.5 rounded-full text-white hover:bg-white/15 transition cursor-pointer">
               Portal K1+B1A
             </button>
-            <button id="btn-view-glb" class="glass-pill text-[11px] font-medium px-2.5 py-1.5 rounded-full text-slate-300 hover:bg-white/15 transition cursor-pointer" title="Muat file pondasi.glb jika tersedia">
+            <button id="btn-view-glb" type="button" class="glass-pill text-[11px] font-medium px-2.5 py-1.5 rounded-full text-slate-300 hover:bg-white/15 transition cursor-pointer" title="Muat file pondasi.glb jika tersedia">
               pondasi.glb
             </button>
           </div>
 
           <div class="flex items-center gap-1.5 pointer-events-auto">
-            <button id="btn-rebar-toggle" class="glass-pill text-[11px] font-medium px-2.5 py-1.5 rounded-full text-amber-300 hover:bg-white/15 transition cursor-pointer">
+            <button id="btn-rebar-toggle" type="button" class="glass-pill text-[11px] font-medium px-2.5 py-1.5 rounded-full text-amber-300 hover:bg-white/15 transition cursor-pointer">
               Tulangan: ON
             </button>
-            <button id="btn-edit-spec" class="glass-pill text-[11px] font-medium px-2.5 py-1.5 rounded-full text-indigo-300 hover:bg-white/15 transition cursor-pointer">
+            <button id="btn-edit-spec" type="button" class="glass-pill text-[11px] font-medium px-2.5 py-1.5 rounded-full text-indigo-300 hover:bg-white/15 transition cursor-pointer">
               Edit Data
             </button>
           </div>
         </div>
 
-        <!-- Status / Info Pojok Kiri Bawah -->
-        <div id="scene-status" class="absolute bottom-3 left-3 z-10 glass-pill text-[11px] text-slate-300 px-2.5 py-1 rounded-full pointer-events-none">
-          Seret untuk memutar · Cubit/scroll untuk zoom
+        <div id="scene-status" class="absolute bottom-3 left-3 right-3 z-10 flex items-center justify-between gap-2 pointer-events-none">
+          <span id="scene-status-text" class="glass-pill text-[11px] text-slate-300 px-2.5 py-1 rounded-full">
+            Memuat tampilan 3D...
+          </span>
         </div>
       </div>
     </section>
 
-    <!-- Konten Utama -->
     <div class="px-4 pt-4 pb-6 space-y-4">
-      <!-- Header Judul & Badge Grid -->
       <header class="flex items-center gap-3.5">
         <div id="grid-badge" class="w-14 h-14 rounded-2xl bg-[#141926] border border-white/10 flex flex-col items-center justify-center font-bold text-sm tracking-tight text-white shrink-0 shadow-inner leading-tight">
           <span>A1–</span>
@@ -157,7 +138,7 @@
         </div>
         <div class="min-w-0">
           <h1 id="title-main" class="text-[19px] font-bold tracking-tight text-white leading-snug">
-            K1 (As A-1 &amp; A-2) + B1A (As A, Grid 1–2)
+            K1 (As A-1 & A-2) + B1A (As A, Grid 1–2)
           </h1>
           <p id="subtitle-elev" class="text-xs text-gray-400 mt-0.5">
             Lt.1 · ±0,00 s.d. +4,00 m
@@ -165,9 +146,7 @@
         </div>
       </header>
 
-      <!-- Grid Kartu Spesifikasi 2x3 -->
       <section aria-label="Spesifikasi Struktur" class="grid grid-cols-2 gap-2.5">
-        <!-- Mutu Beton -->
         <div class="spec-card">
           <div class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
             MUTU BETON
@@ -180,7 +159,6 @@
           </div>
         </div>
 
-        <!-- Mutu Baja -->
         <div class="spec-card">
           <div class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
             MUTU BAJA
@@ -193,7 +171,6 @@
           </div>
         </div>
 
-        <!-- Kolom K1 -->
         <div class="spec-card spec-card-accent-amber">
           <div id="lbl-col" class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
             KOLOM K1 700×700
@@ -206,7 +183,6 @@
           </div>
         </div>
 
-        <!-- Hoop Kolom -->
         <div class="spec-card spec-card-accent-amber">
           <div class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
             HOOP KOLOM
@@ -219,7 +195,6 @@
           </div>
         </div>
 
-        <!-- Balok B1A -->
         <div class="spec-card spec-card-accent-rose">
           <div id="lbl-beam" class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
             BALOK B1A 350×650
@@ -232,7 +207,6 @@
           </div>
         </div>
 
-        <!-- Sengkang Balok -->
         <div class="spec-card spec-card-accent-rose">
           <div class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
             SENGKANG BALOK
@@ -246,388 +220,4 @@
         </div>
       </section>
 
-      <!-- Tombol AR Utama -->
-      <button id="btn-ar" class="w-full py-3.5 px-4 rounded-2xl bg-[#272a47] hover:bg-[#313559] active:scale-[0.99] border border-indigo-400/20 text-white font-semibold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg">
-        <span>❖</span>
-        <span id="btn-ar-label">Lihat di Ruangan Anda (AR)</span>
-      </button>
-
-      <!-- Link Detail Lengkap -->
-      <div class="pt-1">
-        <button id="btn-detail" class="text-sm font-semibold text-white hover:text-indigo-300 transition cursor-pointer inline-flex items-center gap-1.5">
-          <span>Lihat detail lengkap</span>
-        </button>
-      </div>
-    </div>
-  </main>
-
-  <!-- Modal Detail Lengkap -->
-  <div id="modal-detail" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md bg-[#121622] border border-white/10 rounded-2xl p-5 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <div>
-          <h2 class="text-base font-bold text-white">Detail Teknis Penulangan &amp; Dimensi</h2>
-          <p class="text-xs text-gray-400">Acuan perencanaan beton bertulang (SNI 2847)</p>
-        </div>
-        <button id="close-detail" class="text-gray-400 hover:text-white text-lg px-2 cursor-pointer">✕</button>
-      </div>
-
-      <div id="detail-content" class="space-y-3 text-xs text-gray-300 leading-relaxed"></div>
-
-      <button id="close-detail-btn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition cursor-pointer">
-        Tutup Detail
-      </button>
-    </div>
-  </div>
-
-  <!-- Modal Edit Parameter -->
-  <div id="modal-edit" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md bg-[#121622] border border-white/10 rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h2 class="text-base font-bold text-white">Edit Parameter Elemen</h2>
-        <button id="close-edit" class="text-gray-400 hover:text-white text-lg px-2 cursor-pointer">✕</button>
-      </div>
-
-      <form id="form-edit" class="space-y-3 text-xs">
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-gray-400 mb-1">Badge Grid</label>
-            <input name="badge" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
-          </div>
-          <div>
-            <label class="block text-gray-400 mb-1">Elevasi</label>
-            <input name="elev" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-gray-400 mb-1">Judul Utama</label>
-          <input name="title" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-gray-400 mb-1">Mutu Beton</label>
-            <input name="fc" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
-          </div>
-          <div>
-            <label class="block text-gray-400 mb-1">Mutu Baja</label>
-            <input name="fy" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-gray-400 mb-1">Label Kolom</label>
-            <input name="colLbl" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
-          </div>
-          <div>
-            <label class="block text-gray-400 mb-1">Tulangan Kolom</label>
-            <input name="colVal" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-gray-400 mb-1">Keterangan Kolom</label>
-          <input name="colSub" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-gray-400 mb-1">Hoop Kolom</label>
-            <input name="hoopVal" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
-          </div>
-          <div>
-            <label class="block text-gray-400 mb-1">Ket. Hoop Kolom</label>
-            <input name="hoopSub" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-gray-400 mb-1">Label Balok</label>
-            <input name="beamLbl" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
-          </div>
-          <div>
-            <label class="block text-gray-400 mb-1">Tulangan Balok</label>
-            <input name="beamVal" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-gray-400 mb-1">Keterangan Balok</label>
-          <input name="beamSub" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-gray-400 mb-1">Sengkang Balok</label>
-            <input name="stirrupVal" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
-          </div>
-          <div>
-            <label class="block text-gray-400 mb-1">Ket. Sengkang</label>
-            <input name="stirrupSub" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
-          </div>
-        </div>
-
-        <div class="flex gap-2 pt-2">
-          <button type="button" id="btn-reset-spec" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-gray-200 font-medium cursor-pointer">
-            Reset Default
-          </button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold cursor-pointer">
-            Simpan Perubahan
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-
-    const DEFAULT_DATA = {
-      badge: 'A1–\nA2',
-      title: 'K1 (As A-1 & A-2) + B1A (As A, Grid 1–2)',
-      elev: 'Lt.1 · ±0,00 s.d. +4,00 m',
-      fc: "f'c 35 MPa",
-      fcSub: 'Beton struktural normal',
-      fy: 'fy 420 MPa',
-      fySub: 'BjTS 420 (ulir)',
-      colLbl: 'KOLOM K1 700×700',
-      colVal: '12-D25',
-      colSub: 'As = 5.890 mm² · ρ = 1,20%',
-      hoopVal: 'D16-100/150',
-      hoopSub: 'zona lo 700 mm / lapangan',
-      beamLbl: 'BALOK B1A 350×650',
-      beamVal: '7D25 / 4D25',
-      beamSub: 'tumpuan atas / bawah · lap. 2D25 / 4D25',
-      stirrupVal: 'D13-100/150',
-      stirrupSub: '3 kaki sepanjang 2100 mm / lapangan'
-    };
-
-    let state = { ...DEFAULT_DATA };
-
-    function renderSpecUI() {
-      const badgeEl = document.getElementById('grid-badge');
-      badgeEl.innerHTML = state.badge
-        .split('\n')
-        .map((line) => `<span>${line}</span>`)
-        .join('');
-
-      document.getElementById('title-main').textContent = state.title;
-      document.getElementById('subtitle-elev').textContent = state.elev;
-      document.getElementById('val-fc').textContent = state.fc;
-      document.getElementById('sub-fc').textContent = state.fcSub;
-      document.getElementById('val-fy').textContent = state.fy;
-      document.getElementById('sub-fy').textContent = state.fySub;
-      document.getElementById('lbl-col').textContent = state.colLbl;
-      document.getElementById('val-col').textContent = state.colVal;
-      document.getElementById('sub-col').textContent = state.colSub;
-      document.getElementById('val-hoop').textContent = state.hoopVal;
-      document.getElementById('sub-hoop').textContent = state.hoopSub;
-      document.getElementById('lbl-beam').textContent = state.beamLbl;
-      document.getElementById('val-beam').textContent = state.beamVal;
-      document.getElementById('sub-beam').textContent = state.beamSub;
-      document.getElementById('val-stirrup').textContent = state.stirrupVal;
-      document.getElementById('sub-stirrup').textContent = state.stirrupSub;
-    }
-
-    renderSpecUI();
-
-    // --- Three.js Scene ---
-    const container = document.getElementById('three-container');
-    const scene = new THREE.Scene();
-
-    const camera = new THREE.PerspectiveCamera(
-      38,
-      container.clientWidth / container.clientHeight,
-      0.1,
-      100
-    );
-    camera.position.set(5.2, 3.8, 6.4);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    container.appendChild(renderer.domElement);
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.target.set(0, 1.55, 0);
-    controls.update();
-
-    // Pencahayaan
-    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.85);
-    scene.add(ambientLight);
-
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.75);
-    dirLight.position.set(6, 10, 7);
-    dirLight.castShadow = true;
-    dirLight.shadow.mapSize.width = 1024;
-    dirLight.shadow.mapSize.height = 1024;
-    scene.add(dirLight);
-
-    const rimLight = new THREE.DirectionalLight(0x818cf8, 0.65);
-    rimLight.position.set(-6, 4, -5);
-    scene.add(rimLight);
-
-    // Lantai / Grid referensi
-    const gridHelper = new THREE.GridHelper(10, 20, 0x334155, 0x1e293b);
-    gridHelper.position.y = 0;
-    scene.add(gridHelper);
-
-    const floorShadowMat = new THREE.ShadowMaterial({ opacity: 0.28 });
-    const floorPlane = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), floorShadowMat);
-    floorPlane.rotation.x = -Math.PI / 2;
-    floorPlane.receiveShadow = true;
-    scene.add(floorPlane);
-
-    // Grup Portal K1 + B1A
-    const portalGroup = new THREE.Group();
-    const rebarGroup = new THREE.Group();
-    portalGroup.add(rebarGroup);
-    scene.add(portalGroup);
-
-    // Skala visual (1 unit = 1 meter proporsional inspeksi)
-    const colSize = 0.70;
-    const colHeight = 3.35;
-    const beamSpan = 4.20;
-    const beamWidth = 0.35;
-    const beamDepth = 0.65;
-    const leftColX = -beamSpan / 2;
-    const rightColX = beamSpan / 2;
-
-    const concreteMat = new THREE.MeshStandardMaterial({
-      color: 0x94a3b8,
-      roughness: 0.72,
-      metalness: 0.05,
-      transparent: true,
-      opacity: 0.36,
-      depthWrite: false
-    });
-
-    const concreteEdgeMat = new THREE.LineBasicMaterial({
-      color: 0xe2e8f0,
-      transparent: true,
-      opacity: 0.45
-    });
-
-    const mainRebarMat = new THREE.MeshStandardMaterial({
-      color: 0xf59e0b,
-      roughness: 0.35,
-      metalness: 0.75
-    });
-
-    const stirrupMat = new THREE.MeshStandardMaterial({
-      color: 0xf43f5e,
-      roughness: 0.4,
-      metalness: 0.65
-    });
-
-    function addConcreteBox(w, h, d, x, y, z) {
-      const geo = new THREE.BoxGeometry(w, h, d);
-      const mesh = new THREE.Mesh(geo, concreteMat);
-      mesh.position.set(x, y, z);
-      mesh.castShadow = true;
-      portalGroup.add(mesh);
-
-      const edges = new THREE.EdgesGeometry(geo);
-      const line = new THREE.LineSegments(edges, concreteEdgeMat);
-      line.position.copy(mesh.position);
-      portalGroup.add(line);
-    }
-
-    // 2 Kolom K1 & 1 Balok B1A
-    addConcreteBox(colSize, colHeight, colSize, leftColX, colHeight / 2, 0);
-    addConcreteBox(colSize, colHeight, colSize, rightColX, colHeight / 2, 0);
-    addConcreteBox(beamSpan + colSize, beamDepth, beamWidth, 0, colHeight - beamDepth / 2, 0);
-
-    // Tulangan Kolom (12 tulangan memanjang per kolom + sengkang/hoop)
-    function buildColumnRebar(cx) {
-      const cover = 0.08;
-      const half = colSize / 2 - cover;
-      const barGeo = new THREE.CylinderGeometry(0.015, 0.015, colHeight - 0.08, 10);
-
-      const offsets = [];
-      for (let ix = -1; ix <= 1; ix++) {
-        for (let iz = -1; iz <= 1; iz++) {
-          offsets.push([ix * half, iz * half]);
-        }
-      }
-      // Tambah 3 titik tengah sisi agar menyerupai konfigurasi 12 batang
-      offsets.push([0, half], [0, -half], [-half, 0]);
-
-      offsets.forEach(([ox, oz]) => {
-        const bar = new THREE.Mesh(barGeo, mainRebarMat);
-        bar.position.set(cx + ox, colHeight / 2, oz);
-        rebarGroup.add(bar);
-      });
-
-      const hoopGeo = new THREE.BoxGeometry(half * 2, 0.012, half * 2);
-      const hoopEdges = new THREE.EdgesGeometry(hoopGeo);
-      const hoopLineMat = new THREE.LineBasicMaterial({ color: 0xfb7185 });
-
-      for (let y = 0.22; y <= colHeight - 0.15; y += 0.22) {
-        const hoop = new THREE.LineSegments(hoopEdges, hoopLineMat);
-        hoop.position.set(cx, y, 0);
-        rebarGroup.add(hoop);
-      }
-    }
-
-    buildColumnRebar(leftColX);
-    buildColumnRebar(rightColX);
-
-    // Tulangan Balok B1A
-    function buildBeamRebar() {
-      const yTop = colHeight - 0.08;
-      const yBot = colHeight - beamDepth + 0.08;
-      const totalLen = beamSpan + colSize - 0.1;
-      const barGeo = new THREE.CylinderGeometry(0.015, 0.015, totalLen, 10);
-      barGeo.rotateZ(Math.PI / 2);
-
-      const zOffsets = [-0.11, -0.055, 0, 0.055, 0.11];
-      zOffsets.forEach((zo) => {
-        const topBar = new THREE.Mesh(barGeo, mainRebarMat);
-        topBar.position.set(0, yTop, zo);
-        rebarGroup.add(topBar);
-
-        const botBar = new THREE.Mesh(barGeo, mainRebarMat);
-        botBar.position.set(0, yBot, zo);
-        rebarGroup.add(botBar);
-      });
-
-      const stirrupGeo = new THREE.BoxGeometry(0.012, beamDepth - 0.13, beamWidth - 0.1);
-      const stirrupEdges = new THREE.EdgesGeometry(stirrupGeo);
-      const stirrupMatLine = new THREE.LineBasicMaterial({ color: 0xf43f5e });
-
-      for (let x = -beamSpan / 2 - 0.15; x <= beamSpan / 2 + 0.15; x += 0.24) {
-        const s = new THREE.LineSegments(stirrupEdges, stirrupMatLine);
-        s.position.set(x, colHeight - beamDepth / 2, 0);
-        rebarGroup.add(s);
-      }
-    }
-
-    buildBeamRebar();
-
-    // Garis dimensi sederhana di lantai
-    function addDimensionLine(x1, z1, x2, z2, y = 0.04) {
-      const points = [new THREE.Vector3(x1, y, z1), new THREE.Vector3(x2, y, z2)];
-      const geo = new THREE.BufferGeometry().setFromPoints(points);
-      const mat = new THREE.LineBasicMaterial({ color: 0x94a3b8 });
-      scene.add(new THREE.Line(geo, mat));
-    }
-    addDimensionLine(leftColX, 0.95, rightColX, 0.95);
-    addDimensionLine(rightColX + 0.85, 0, rightColX + 0.85, colHeight);
-
-    // Grup opsional untuk pondasi.glb
-    let glbModel = null;
-    const loader = new GLTFLoader();
-    const statusEl = document.getElementById('scene-status');
-
-    function loadGlbIfAvailable() {
-      if (glbModel) {
-        portalGroup.visible = false;
+      <button id="btn-ar" type="button" class="w-full py-3.5 px
