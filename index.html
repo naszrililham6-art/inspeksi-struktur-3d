@@ -220,4 +220,530 @@
         </div>
       </section>
 
-      <button id="btn-ar" type="button" class="w-full py-3.5 px
+      <button id="btn-ar" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-[#272a47] hover:bg-[#313559] active:scale-[0.99] border border-indigo-400/20 text-white font-semibold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg">
+        <span>❖</span>
+        <span id="btn-ar-label">Lihat di Ruangan Anda (AR)</span>
+      </button>
+
+      <div class="pt-1">
+        <button id="btn-detail" type="button" class="text-sm font-semibold text-white hover:text-indigo-300 transition cursor-pointer inline-flex items-center gap-1.5">
+          <span>Lihat detail lengkap</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <div id="modal-detail" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-[#121622] border border-white/10 rounded-2xl p-5 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Detail Teknis Penulangan & Dimensi</h2>
+          <p class="text-xs text-gray-400">Acuan perencanaan beton bertulang (SNI 2847)</p>
+        </div>
+        <button id="close-detail" type="button" class="text-gray-400 hover:text-white text-lg px-2 cursor-pointer">✕</button>
+      </div>
+      <div id="detail-content" class="space-y-3 text-xs text-gray-300 leading-relaxed"></div>
+      <button id="close-detail-btn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition cursor-pointer">
+        Tutup Detail
+      </button>
+    </div>
+  </div>
+
+  <div id="modal-edit" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-[#121622] border border-white/10 rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h2 class="text-base font-bold text-white">Edit Parameter Elemen</h2>
+        <button id="close-edit" type="button" class="text-gray-400 hover:text-white text-lg px-2 cursor-pointer">✕</button>
+      </div>
+      <form id="form-edit" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-gray-400 mb-1">Badge Grid</label>
+            <input name="badge" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">Elevasi</label>
+            <input name="elev" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-gray-400 mb-1">Judul Utama</label>
+          <input name="title" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-gray-400 mb-1">Mutu Beton</label>
+            <input name="fc" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">Mutu Baja</label>
+            <input name="fy" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-gray-400 mb-1">Label Kolom</label>
+            <input name="colLbl" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">Tulangan Kolom</label>
+            <input name="colVal" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-gray-400 mb-1">Keterangan Kolom</label>
+          <input name="colSub" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-gray-400 mb-1">Hoop Kolom</label>
+            <input name="hoopVal" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">Ket. Hoop Kolom</label>
+            <input name="hoopSub" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-gray-400 mb-1">Label Balok</label>
+            <input name="beamLbl" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">Tulangan Balok</label>
+            <input name="beamVal" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-gray-400 mb-1">Keterangan Balok</label>
+          <input name="beamSub" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-gray-400 mb-1">Sengkang Balok</label>
+            <input name="stirrupVal" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1">Ket. Sengkang</label>
+            <input name="stirrupSub" class="w-full bg-[#0b0e15] border border-white/10 rounded-lg px-2.5 py-2 text-white" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="btn-reset-spec" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-gray-200 font-medium cursor-pointer">
+            Reset Default
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold cursor-pointer">
+            Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    const statusText = document.getElementById('scene-status-text');
+    const container = document.getElementById('three-container');
+
+    const DEFAULT_DATA = {
+      badge: 'A1–\nA2',
+      title: 'K1 (As A-1 & A-2) + B1A (As A, Grid 1–2)',
+      elev: 'Lt.1 · ±0,00 s.d. +4,00 m',
+      fc: "f'c 35 MPa",
+      fcSub: 'Beton struktural normal',
+      fy: 'fy 420 MPa',
+      fySub: 'BjTS 420 (ulir)',
+      colLbl: 'KOLOM K1 700×700',
+      colVal: '12-D25',
+      colSub: 'As = 5.890 mm² · ρ = 1,20%',
+      hoopVal: 'D16-100/150',
+      hoopSub: 'zona lo 700 mm / lapangan',
+      beamLbl: 'BALOK B1A 350×650',
+      beamVal: '7D25 / 4D25',
+      beamSub: 'tumpuan atas / bawah · lap. 2D25 / 4D25',
+      stirrupVal: 'D13-100/150',
+      stirrupSub: '3 kaki sepanjang 2100 mm / lapangan'
+    };
+
+    let state = { ...DEFAULT_DATA };
+
+    function renderSpecUI() {
+      document.getElementById('grid-badge').innerHTML = state.badge
+        .split('\n')
+        .map((line) => `<span>${line}</span>`)
+        .join('');
+      document.getElementById('title-main').textContent = state.title;
+      document.getElementById('subtitle-elev').textContent = state.elev;
+      document.getElementById('val-fc').textContent = state.fc;
+      document.getElementById('sub-fc').textContent = state.fcSub;
+      document.getElementById('val-fy').textContent = state.fy;
+      document.getElementById('sub-fy').textContent = state.fySub;
+      document.getElementById('lbl-col').textContent = state.colLbl;
+      document.getElementById('val-col').textContent = state.colVal;
+      document.getElementById('sub-col').textContent = state.colSub;
+      document.getElementById('val-hoop').textContent = state.hoopVal;
+      document.getElementById('sub-hoop').textContent = state.hoopSub;
+      document.getElementById('lbl-beam').textContent = state.beamLbl;
+      document.getElementById('val-beam').textContent = state.beamVal;
+      document.getElementById('sub-beam').textContent = state.beamSub;
+      document.getElementById('val-stirrup').textContent = state.stirrupVal;
+      document.getElementById('sub-stirrup').textContent = state.stirrupSub;
+    }
+
+    renderSpecUI();
+
+    let rebarGroup = null;
+    let portalGroup = null;
+    let glbModel = null;
+    let loadGlbFn = () => {};
+
+    try {
+      const THREE = await import('three');
+      const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+
+      const width = container.clientWidth || 420;
+      const height = container.clientHeight || 360;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+      camera.position.set(5.2, 3.8, 6.4);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.target.set(0, 1.55, 0);
+      controls.update();
+
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.9));
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.8);
+      dirLight.position.set(6, 10, 7);
+      dirLight.castShadow = true;
+      scene.add(dirLight);
+
+      const rimLight = new THREE.DirectionalLight(0x818cf8, 0.7);
+      rimLight.position.set(-6, 4, -5);
+      scene.add(rimLight);
+
+      const gridHelper = new THREE.GridHelper(10, 20, 0x334155, 0x1e293b);
+      scene.add(gridHelper);
+
+      portalGroup = new THREE.Group();
+      rebarGroup = new THREE.Group();
+      portalGroup.add(rebarGroup);
+      scene.add(portalGroup);
+
+      const colSize = 0.70;
+      const colHeight = 3.35;
+      const beamSpan = 4.20;
+      const beamWidth = 0.35;
+      const beamDepth = 0.65;
+      const leftColX = -beamSpan / 2;
+      const rightColX = beamSpan / 2;
+
+      const concreteMat = new THREE.MeshStandardMaterial({
+        color: 0x94a3b8,
+        roughness: 0.72,
+        metalness: 0.05,
+        transparent: true,
+        opacity: 0.36,
+        depthWrite: false
+      });
+
+      const concreteEdgeMat = new THREE.LineBasicMaterial({
+        color: 0xe2e8f0,
+        transparent: true,
+        opacity: 0.48
+      });
+
+      function addConcreteBox(w, h, d, x, y, z) {
+        const geo = new THREE.BoxGeometry(w, h, d);
+        const mesh = new THREE.Mesh(geo, concreteMat);
+        mesh.position.set(x, y, z);
+        portalGroup.add(mesh);
+
+        const line = new THREE.LineSegments(new THREE.EdgesGeometry(geo), concreteEdgeMat);
+        line.position.copy(mesh.position);
+        portalGroup.add(line);
+      }
+
+      addConcreteBox(colSize, colHeight, colSize, leftColX, colHeight / 2, 0);
+      addConcreteBox(colSize, colHeight, colSize, rightColX, colHeight / 2, 0);
+      addConcreteBox(beamSpan + colSize, beamDepth, beamWidth, 0, colHeight - beamDepth / 2, 0);
+
+      const mainRebarMat = new THREE.MeshStandardMaterial({
+        color: 0xf59e0b,
+        roughness: 0.35,
+        metalness: 0.75
+      });
+
+      function buildColumnRebar(cx) {
+        const cover = 0.08;
+        const half = colSize / 2 - cover;
+        const barGeo = new THREE.CylinderGeometry(0.015, 0.015, colHeight - 0.08, 10);
+        const offsets = [];
+        for (let ix = -1; ix <= 1; ix++) {
+          for (let iz = -1; iz <= 1; iz++) {
+            offsets.push([ix * half, iz * half]);
+          }
+        }
+        offsets.push([0, half], [0, -half], [-half, 0]);
+        offsets.forEach(([ox, oz]) => {
+          const bar = new THREE.Mesh(barGeo, mainRebarMat);
+          bar.position.set(cx + ox, colHeight / 2, oz);
+          rebarGroup.add(bar);
+        });
+
+        const hoopEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(half * 2, 0.012, half * 2));
+        const hoopLineMat = new THREE.LineBasicMaterial({ color: 0xfb7185 });
+        for (let y = 0.22; y <= colHeight - 0.15; y += 0.22) {
+          const hoop = new THREE.LineSegments(hoopEdges, hoopLineMat);
+          hoop.position.set(cx, y, 0);
+          rebarGroup.add(hoop);
+        }
+      }
+
+      buildColumnRebar(leftColX);
+      buildColumnRebar(rightColX);
+
+      const yTop = colHeight - 0.08;
+      const yBot = colHeight - beamDepth + 0.08;
+      const totalLen = beamSpan + colSize - 0.1;
+      const beamBarGeo = new THREE.CylinderGeometry(0.015, 0.015, totalLen, 10);
+      beamBarGeo.rotateZ(Math.PI / 2);
+
+      [-0.11, -0.055, 0, 0.055, 0.11].forEach((zo) => {
+        const topBar = new THREE.Mesh(beamBarGeo, mainRebarMat);
+        topBar.position.set(0, yTop, zo);
+        rebarGroup.add(topBar);
+
+        const botBar = new THREE.Mesh(beamBarGeo, mainRebarMat);
+        botBar.position.set(0, yBot, zo);
+        rebarGroup.add(botBar);
+      });
+
+      const stirrupEdges = new THREE.EdgesGeometry(
+        new THREE.BoxGeometry(0.012, beamDepth - 0.13, beamWidth - 0.1)
+      );
+      const stirrupMatLine = new THREE.LineBasicMaterial({ color: 0xf43f5e });
+      for (let x = -beamSpan / 2 - 0.15; x <= beamSpan / 2 + 0.15; x += 0.24) {
+        const s = new THREE.LineSegments(stirrupEdges, stirrupMatLine);
+        s.position.set(x, colHeight - beamDepth / 2, 0);
+        rebarGroup.add(s);
+      }
+
+      const loader = new GLTFLoader();
+      loadGlbFn = () => {
+        if (glbModel) {
+          portalGroup.visible = false;
+          glbModel.visible = true;
+          statusText.textContent = 'Menampilkan model pondasi.glb';
+          return;
+        }
+        statusText.textContent = 'Memuat pondasi.glb...';
+        loader.load(
+          './pondasi.glb',
+          (gltf) => {
+            glbModel = gltf.scene;
+            const box = new THREE.Box3().setFromObject(glbModel);
+            const size = box.getSize(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z) || 1;
+            glbModel.scale.setScalar(3.2 / maxDim);
+            const scaledBox = new THREE.Box3().setFromObject(glbModel);
+            const center = scaledBox.getCenter(new THREE.Vector3());
+            glbModel.position.sub(center);
+            glbModel.position.y += scaledBox.getSize(new THREE.Vector3()).y / 2;
+            scene.add(glbModel);
+
+            portalGroup.visible = false;
+            glbModel.visible = true;
+            statusText.textContent = 'Model pondasi.glb aktif · Seret untuk memutar';
+          },
+          undefined,
+          () => {
+            statusText.textContent = 'pondasi.glb gagal dimuat — tetap di Portal K1+B1A';
+          }
+        );
+      };
+
+      window.addEventListener('resize', () => {
+        if (!container.clientWidth || !container.clientHeight) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      statusText.textContent = 'Seret untuk memutar · Cubit/scroll untuk zoom';
+
+      function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      animate();
+    } catch (err) {
+      statusText.textContent = '3D tidak dapat dimuat di browser ini (cek koneksi/WebGL)';
+      console.error(err);
+    }
+
+    document.getElementById('btn-view-portal').addEventListener('click', () => {
+      if (glbModel) glbModel.visible = false;
+      if (portalGroup) portalGroup.visible = true;
+      statusText.textContent = 'Portal K1 + B1A · Seret untuk memutar';
+    });
+
+    document.getElementById('btn-view-glb').addEventListener('click', () => {
+      loadGlbFn();
+    });
+
+    let rebarVisible = true;
+    document.getElementById('btn-rebar-toggle').addEventListener('click', (e) => {
+      rebarVisible = !rebarVisible;
+      if (rebarGroup) rebarGroup.visible = rebarVisible;
+      e.target.textContent = `Tulangan: ${rebarVisible ? 'ON' : 'OFF'}`;
+    });
+
+    let arStream = null;
+    let arActive = false;
+    const arVideo = document.getElementById('ar-video');
+    const sceneSection = document.getElementById('scene-section');
+    const btnArLabel = document.getElementById('btn-ar-label');
+
+    document.getElementById('btn-ar').addEventListener('click', async () => {
+      if (!arActive) {
+        try {
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            arStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: 'environment' } },
+              audio: false
+            });
+            arVideo.srcObject = arStream;
+            arVideo.style.display = 'block';
+          }
+        } catch (_) {}
+        arActive = true;
+        sceneSection.classList.add('ar-active');
+        btnArLabel.textContent = 'Keluar dari Mode AR';
+        statusText.textContent = 'Mode AR aktif · Arahkan kamera ke ruangan Anda';
+      } else {
+        if (arStream) {
+          arStream.getTracks().forEach((t) => t.stop());
+          arStream = null;
+        }
+        arVideo.style.display = 'none';
+        arActive = false;
+        sceneSection.classList.remove('ar-active');
+        btnArLabel.textContent = 'Lihat di Ruangan Anda (AR)';
+        statusText.textContent = 'Seret untuk memutar · Cubit/scroll untuk zoom';
+      }
+    });
+
+    const modalDetail = document.getElementById('modal-detail');
+    const detailContent = document.getElementById('detail-content');
+
+    document.getElementById('btn-detail').addEventListener('click', () => {
+      detailContent.innerHTML = `
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+          <div class="font-semibold text-white mb-1">${state.title}</div>
+          <div class="text-gray-400">Elevasi: ${state.elev}</div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+            <div class="text-[11px] text-amber-300 font-semibold">KOLOM (${state.colLbl})</div>
+            <div class="text-white font-bold mt-0.5">${state.colVal}</div>
+            <div class="text-gray-400 mt-1">${state.colSub}</div>
+            <div class="text-gray-400 mt-1">Hoop: <span class="text-white">${state.hoopVal}</span> (${state.hoopSub})</div>
+          </div>
+          <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+            <div class="text-[11px] text-rose-300 font-semibold">BALOK (${state.beamLbl})</div>
+            <div class="text-white font-bold mt-0.5">${state.beamVal}</div>
+            <div class="text-gray-400 mt-1">${state.beamSub}</div>
+            <div class="text-gray-400 mt-1">Sengkang: <span class="text-white">${state.stirrupVal}</span> (${state.stirrupSub})</div>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+          <div class="text-[11px] text-indigo-300 font-semibold">MATERIAL</div>
+          <div class="mt-1">Mutu Beton: <span class="text-white font-medium">${state.fc}</span> (${state.fcSub})</div>
+          <div class="mt-0.5">Mutu Baja: <span class="text-white font-medium">${state.fy}</span> (${state.fySub})</div>
+        </div>
+      `;
+      modalDetail.classList.remove('hidden');
+      modalDetail.classList.add('flex');
+    });
+
+    function closeDetailModal() {
+      modalDetail.classList.add('hidden');
+      modalDetail.classList.remove('flex');
+    }
+    document.getElementById('close-detail').addEventListener('click', closeDetailModal);
+    document.getElementById('close-detail-btn').addEventListener('click', closeDetailModal);
+
+    const modalEdit = document.getElementById('modal-edit');
+    const formEdit = document.getElementById('form-edit');
+
+    document.getElementById('btn-edit-spec').addEventListener('click', () => {
+      formEdit.badge.value = state.badge;
+      formEdit.elev.value = state.elev;
+      formEdit.title.value = state.title;
+      formEdit.fc.value = state.fc;
+      formEdit.fy.value = state.fy;
+      formEdit.colLbl.value = state.colLbl;
+      formEdit.colVal.value = state.colVal;
+      formEdit.colSub.value = state.colSub;
+      formEdit.hoopVal.value = state.hoopVal;
+      formEdit.hoopSub.value = state.hoopSub;
+      formEdit.beamLbl.value = state.beamLbl;
+      formEdit.beamVal.value = state.beamVal;
+      formEdit.beamSub.value = state.beamSub;
+      formEdit.stirrupVal.value = state.stirrupVal;
+      formEdit.stirrupSub.value = state.stirrupSub;
+
+      modalEdit.classList.remove('hidden');
+      modalEdit.classList.add('flex');
+    });
+
+    function closeEditModal() {
+      modalEdit.classList.add('hidden');
+      modalEdit.classList.remove('flex');
+    }
+    document.getElementById('close-edit').addEventListener('click', closeEditModal);
+
+    document.getElementById('btn-reset-spec').addEventListener('click', () => {
+      state = { ...DEFAULT_DATA };
+      renderSpecUI();
+      closeEditModal();
+    });
+
+    formEdit.addEventListener('submit', (e) => {
+      e.preventDefault();
+      state = {
+        ...state,
+        badge: formEdit.badge.value.trim() || DEFAULT_DATA.badge,
+        elev: formEdit.elev.value.trim() || DEFAULT_DATA.elev,
+        title: formEdit.title.value.trim() || DEFAULT_DATA.title,
+        fc: formEdit.fc.value.trim() || DEFAULT_DATA.fc,
+        fy: formEdit.fy.value.trim() || DEFAULT_DATA.fy,
+        colLbl: formEdit.colLbl.value.trim() || DEFAULT_DATA.colLbl,
+        colVal: formEdit.colVal.value.trim() || DEFAULT_DATA.colVal,
+        colSub: formEdit.colSub.value.trim() || DEFAULT_DATA.colSub,
+        hoopVal: formEdit.hoopVal.value.trim() || DEFAULT_DATA.hoopVal,
+        hoopSub: formEdit.hoopSub.value.trim() || DEFAULT_DATA.hoopSub,
+        beamLbl: formEdit.beamLbl.value.trim() || DEFAULT_DATA.beamLbl,
+        beamVal: formEdit.beamVal.value.trim() || DEFAULT_DATA.beamVal,
+        beamSub: formEdit.beamSub.value.trim() || DEFAULT_DATA.beamSub,
+        stirrupVal: formEdit.stirrupVal.value.trim() || DEFAULT_DATA.stirrupVal,
+        stirrupSub: formEdit.stirrupSub.value.trim() || DEFAULT_DATA.stirrupSub
+      };
+      renderSpecUI();
+      closeEditModal();
+    });
+  </script>
+</body>
+</html>
