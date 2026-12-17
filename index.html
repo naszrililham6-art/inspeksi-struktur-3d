@@ -3,828 +3,179 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Inspeksi Struktur 3D — Pondasi + K1 + B1A</title>
+  <title>Viewer Pondasi 3D</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d1117;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #e6edf3;
+    }
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+    }
+    #status {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(22, 27, 34, 0.85);
+      border: 1px solid rgba(240, 246, 252, 0.14);
+      font-size: 13px;
+      line-height: 1.4;
+      z-index: 10;
+    }
+    #status.error {
+      border-color: #f85149;
+      color: #ffa198;
+    }
+  </style>
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
       }
     }
   </script>
-  <style>
-    :root {
-      --bg-app: #090b10;
-      --bg-panel: #0b0e15;
-      --bg-card: #131824;
-      --border: rgba(255, 255, 255, 0.1);
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--bg-app);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-    }
-
-    .app-shell {
-      width: 100%;
-      max-width: 460px;
-      background: var(--bg-panel);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    @media (min-width: 768px) {
-      body { padding: 20px 16px; }
-      .app-shell {
-        min-height: auto;
-        border-radius: 28px;
-        border: 1px solid var(--border);
-        overflow: hidden;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-      }
-    }
-
-    #scene-section { position: relative; }
-
-    #ar-video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-      z-index: 0;
-    }
-
-    #canvas-wrapper {
-      position: relative;
-      width: 100%;
-      height: 360px;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 35%, #192033 0%, #0b0e16 75%);
-    }
-
-    @media (min-width: 768px) {
-      #canvas-wrapper { height: 410px; }
-    }
-
-    .ar-active #canvas-wrapper { background: transparent !important; }
-
-    #three-container {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-    }
-
-    .hud-top {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      z-index: 10;
-      display: flex;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-      pointer-events: none;
-    }
-
-    .hud-group {
-      display: flex;
-      gap: 6px;
-      pointer-events: auto;
-    }
-
-    .pill-btn {
-      background: rgba(15, 19, 29, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #f3f4f6;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .pill-btn:hover { background: rgba(30, 38, 58, 0.95); }
-    .c-emerald { color: #6ee7b7; }
-    .c-sky { color: #7dd3fc; }
-    .c-amber { color: #fcd34d; }
-    .c-indigo { color: #a5b4fc; }
-
-    .hud-bottom {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
-      z-index: 10;
-      pointer-events: none;
-    }
-
-    .status-pill {
-      display: inline-block;
-      background: rgba(15, 19, 29, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #cbd5e1;
-      font-size: 11px;
-      padding: 5px 10px;
-      border-radius: 999px;
-    }
-
-    .content-body {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .header-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .grid-badge {
-      width: 54px;
-      height: 54px;
-      border-radius: 16px;
-      background: #141926;
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 13px;
-      line-height: 1.15;
-      flex-shrink: 0;
-    }
-
-    .main-title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-      line-height: 1.3;
-    }
-
-    .sub-elev {
-      margin: 3px 0 0;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .spec-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .spec-card {
-      background: linear-gradient(180deg, rgba(23, 28, 41, 0.94) 0%, rgba(15, 19, 29, 0.98) 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 16px;
-    }
-
-    .accent-amber { border-left: 3px solid #f59e0b; }
-    .accent-rose { border-left: 3px solid #f43f5e; }
-
-    .spec-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .spec-value {
-      font-size: 19px;
-      font-weight: 700;
-      margin-top: 4px;
-      color: #fff;
-    }
-
-    .spec-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .btn-ar {
-      width: 100%;
-      padding: 13px 16px;
-      border-radius: 16px;
-      background: #272a47;
-      border: 1px solid rgba(129, 140, 248, 0.28);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn-ar:hover { background: #32365c; }
-
-    .btn-detail-link {
-      background: none;
-      border: none;
-      padding: 2px 0;
-      color: #fff;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .btn-detail-link:hover { color: #a5b4fc; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      background: rgba(0, 0, 0, 0.75);
-      padding: 16px;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal-box {
-      width: 100%;
-      max-width: 440px;
-      background: #121622;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      max-height: 88vh;
-      overflow-y: auto;
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-    }
-
-    .modal-close {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 18px;
-      cursor: pointer;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .field { margin-bottom: 10px; }
-    .field label {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .field input {
-      width: 100%;
-      background: #0b0e15;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      color: #fff;
-      font-size: 12px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .btn-sec, .btn-pri {
-      flex: 1;
-      padding: 10px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
-    }
-
-    .btn-sec { background: rgba(255, 255, 255, 0.12); color: #f3f4f6; }
-    .btn-pri { background: #4f46e5; color: #fff; }
-  </style>
 </head>
 <body>
-  <main class="app-shell">
-    <section id="scene-section">
-      <video id="ar-video" autoplay playsinline muted></video>
-      <div id="canvas-wrapper">
-        <div id="three-container"></div>
-        <div class="hud-top">
-          <div class="hud-group">
-            <button id="btn-toggle-glb" type="button" class="pill-btn c-emerald">Pondasi: ON</button>
-            <button id="btn-toggle-portal" type="button" class="pill-btn c-sky">Portal: ON</button>
-          </div>
-          <div class="hud-group">
-            <button id="btn-rebar-toggle" type="button" class="pill-btn c-amber">Tulangan: ON</button>
-            <button id="btn-edit-spec" type="button" class="pill-btn c-indigo">Edit Data</button>
-          </div>
-        </div>
-        <div class="hud-bottom">
-          <span id="scene-status-text" class="status-pill">Memuat tampilan 3D...</span>
-        </div>
-      </div>
-    </section>
-
-    <div class="content-body">
-      <header class="header-row">
-        <div id="grid-badge" class="grid-badge"><span>A1–</span><span>A2</span></div>
-        <div>
-          <h1 id="title-main" class="main-title">K1 (As A-1 & A-2) + B1A (As A, Grid 1–2)</h1>
-          <p id="subtitle-elev" class="sub-elev">Lt.1 · ±0,00 s.d. +4,00 m</p>
-        </div>
-      </header>
-
-      <section class="spec-grid" aria-label="Spesifikasi Struktur">
-        <div class="spec-card">
-          <div class="spec-label">MUTU BETON</div>
-          <div id="val-fc" class="spec-value">f'c 35 MPa</div>
-          <div id="sub-fc" class="spec-sub">Beton struktural normal</div>
-        </div>
-        <div class="spec-card">
-          <div class="spec-label">MUTU BAJA</div>
-          <div id="val-fy" class="spec-value">fy 420 MPa</div>
-          <div id="sub-fy" class="spec-sub">BjTS 420 (ulir)</div>
-        </div>
-        <div class="spec-card accent-amber">
-          <div id="lbl-col" class="spec-label">KOLOM K1 700×700</div>
-          <div id="val-col" class="spec-value">12-D25</div>
-          <div id="sub-col" class="spec-sub">As = 5.890 mm² · ρ = 1,20%</div>
-        </div>
-        <div class="spec-card accent-amber">
-          <div class="spec-label">HOOP KOLOM</div>
-          <div id="val-hoop" class="spec-value">D16-100/150</div>
-          <div id="sub-hoop" class="spec-sub">zona lo 700 mm / lapangan</div>
-        </div>
-        <div class="spec-card accent-rose">
-          <div id="lbl-beam" class="spec-label">BALOK B1A 350×650</div>
-          <div id="val-beam" class="spec-value">7D25 / 4D25</div>
-          <div id="sub-beam" class="spec-sub">tumpuan atas / bawah · lap. 2D25 / 4D25</div>
-        </div>
-        <div class="spec-card accent-rose">
-          <div class="spec-label">SENGKANG BALOK</div>
-          <div id="val-stirrup" class="spec-value">D13-100/150</div>
-          <div id="sub-stirrup" class="spec-sub">3 kaki sepanjang 2100 mm / lapangan</div>
-        </div>
-      </section>
-
-      <button id="btn-ar" type="button" class="btn-ar">
-        <span>❖</span>
-        <span id="btn-ar-label">Lihat di Ruangan Anda (AR)</span>
-      </button>
-
-      <div>
-        <button id="btn-detail" type="button" class="btn-detail-link">Lihat detail lengkap</button>
-      </div>
-    </div>
-  </main>
-
-  <div id="modal-detail" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-head">
-        <div>
-          <strong style="font-size:15px;">Detail Teknis Penulangan & Dimensi</strong>
-          <div style="font-size:11px;color:#9ca3af;">Acuan perencanaan beton bertulang (SNI 2847)</div>
-        </div>
-        <button id="close-detail" type="button" class="modal-close">✕</button>
-      </div>
-      <div id="detail-content" style="font-size:12px;color:#d1d5db;line-height:1.5;"></div>
-      <div class="modal-actions">
-        <button id="close-detail-btn" type="button" class="btn-pri">Tutup Detail</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="modal-edit" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-head">
-        <strong style="font-size:15px;">Edit Parameter Elemen</strong>
-        <button id="close-edit" type="button" class="modal-close">✕</button>
-      </div>
-      <form id="form-edit">
-        <div class="form-grid">
-          <div class="field"><label>Badge Grid</label><input name="badge" /></div>
-          <div class="field"><label>Elevasi</label><input name="elev" /></div>
-        </div>
-        <div class="field"><label>Judul Utama</label><input name="title" /></div>
-        <div class="form-grid">
-          <div class="field"><label>Mutu Beton</label><input name="fc" /></div>
-          <div class="field"><label>Mutu Baja</label><input name="fy" /></div>
-        </div>
-        <div class="form-grid">
-          <div class="field"><label>Label Kolom</label><input name="colLbl" /></div>
-          <div class="field"><label>Tulangan Kolom</label><input name="colVal" /></div>
-        </div>
-        <div class="field"><label>Keterangan Kolom</label><input name="colSub" /></div>
-        <div class="form-grid">
-          <div class="field"><label>Hoop Kolom</label><input name="hoopVal" /></div>
-          <div class="field"><label>Ket. Hoop Kolom</label><input name="hoopSub" /></div>
-        </div>
-        <div class="form-grid">
-          <div class="field"><label>Label Balok</label><input name="beamLbl" /></div>
-          <div class="field"><label>Tulangan Balok</label><input name="beamVal" /></div>
-        </div>
-        <div class="field"><label>Keterangan Balok</label><input name="beamSub" /></div>
-        <div class="form-grid">
-          <div class="field"><label>Sengkang Balok</label><input name="stirrupVal" /></div>
-          <div class="field"><label>Ket. Sengkang</label><input name="stirrupSub" /></div>
-        </div>
-        <div class="modal-actions">
-          <button type="button" id="btn-reset-spec" class="btn-sec">Reset Default</button>
-          <button type="submit" class="btn-pri">Simpan Perubahan</button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <div id="status">Memuat pondasi.glb...</div>
+  <div id="canvas-container"></div>
 
   <script type="module">
-    const statusText = document.getElementById('scene-status-text');
-    const container = document.getElementById('three-container');
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
-    const DEFAULT_DATA = {
-      badge: 'A1–\nA2',
-      title: 'K1 (As A-1 & A-2) + B1A (As A, Grid 1–2)',
-      elev: 'Lt.1 · ±0,00 s.d. +4,00 m',
-      fc: "f'c 35 MPa",
-      fcSub: 'Beton struktural normal',
-      fy: 'fy 420 MPa',
-      fySub: 'BjTS 420 (ulir)',
-      colLbl: 'KOLOM K1 700×700',
-      colVal: '12-D25',
-      colSub: 'As = 5.890 mm² · ρ = 1,20%',
-      hoopVal: 'D16-100/150',
-      hoopSub: 'zona lo 700 mm / lapangan',
-      beamLbl: 'BALOK B1A 350×650',
-      beamVal: '7D25 / 4D25',
-      beamSub: 'tumpuan atas / bawah · lap. 2D25 / 4D25',
-      stirrupVal: 'D13-100/150',
-      stirrupSub: '3 kaki sepanjang 2100 mm / lapangan'
-    };
+    const GLB_URL = './pondasi.glb';
 
-    let state = { ...DEFAULT_DATA };
+    const container = document.getElementById('canvas-container');
+    const statusEl = document.getElementById('status');
 
-    function renderSpecUI() {
-      document.getElementById('grid-badge').innerHTML = state.badge
-        .split('\n')
-        .map((line) => `<span>${line}</span>`)
-        .join('');
-      document.getElementById('title-main').textContent = state.title;
-      document.getElementById('subtitle-elev').textContent = state.elev;
-      document.getElementById('val-fc').textContent = state.fc;
-      document.getElementById('sub-fc').textContent = state.fcSub;
-      document.getElementById('val-fy').textContent = state.fy;
-      document.getElementById('sub-fy').textContent = state.fySub;
-      document.getElementById('lbl-col').textContent = state.colLbl;
-      document.getElementById('val-col').textContent = state.colVal;
-      document.getElementById('sub-col').textContent = state.colSub;
-      document.getElementById('val-hoop').textContent = state.hoopVal;
-      document.getElementById('sub-hoop').textContent = state.hoopSub;
-      document.getElementById('lbl-beam').textContent = state.beamLbl;
-      document.getElementById('val-beam').textContent = state.beamVal;
-      document.getElementById('sub-beam').textContent = state.beamSub;
-      document.getElementById('val-stirrup').textContent = state.stirrupVal;
-      document.getElementById('sub-stirrup').textContent = state.stirrupSub;
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.classList.toggle('error', isError);
     }
 
-    renderSpecUI();
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0d1117);
 
-    let rebarGroup = null;
-    let portalGroup = null;
-    let glbGroup = null;
-    let glbVisible = true;
-    let portalVisible = true;
-    let rebarVisible = true;
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      container.clientWidth / container.clientHeight,
+      0.01,
+      10000
+    );
+    camera.position.set(10, 10, 10);
 
-    try {
-      const THREE = await import('three');
-      const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
-      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    container.appendChild(renderer.domElement);
 
-      const width = container.clientWidth || 420;
-      const height = container.clientHeight || 360;
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
 
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-      camera.position.set(6.2, 4.4, 7.6);
+    // Pencahayaan
+    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.4);
+    dirLight1.position.set(25, 40, 30);
+    scene.add(dirLight1);
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      container.innerHTML = '';
-      container.appendChild(renderer.domElement);
+    const dirLight2 = new THREE.DirectionalLight(0x9ecbff, 0.6);
+    dirLight2.position.set(-25, -15, -20);
+    scene.add(dirLight2);
 
-      const controls = new OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
-      controls.target.set(0, 1.35, 0);
+    const grid = new THREE.GridHelper(40, 40, 0x30363d, 0x161b22);
+    scene.add(grid);
+
+    // Setup Draco + GLTF Loader
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/');
+
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
+
+    function fitCameraToObject(obj, offset = 1.35) {
+      const box = new THREE.Box3().setFromObject(obj);
+      if (box.isEmpty()) return;
+
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z) || 1;
+      const fov = camera.fov * (Math.PI / 180);
+      const dist = (maxDim / 2 / Math.tan(fov / 2)) * offset;
+
+      camera.near = Math.max(0.001, maxDim / 1000);
+      camera.far = Math.max(10000, dist * 20);
+      camera.updateProjectionMatrix();
+
+      const dir = new THREE.Vector3(1, 0.75, 1).normalize();
+      camera.position.copy(center).addScaledVector(dir, dist);
+      controls.target.copy(center);
       controls.update();
 
-      scene.add(new THREE.AmbientLight(0xdbeafe, 0.95));
-      const dirLight = new THREE.DirectionalLight(0xffffff, 1.85);
-      dirLight.position.set(6, 10, 7);
-      scene.add(dirLight);
-      const rimLight = new THREE.DirectionalLight(0x818cf8, 0.75);
-      rimLight.position.set(-6, 4, -5);
-      scene.add(rimLight);
-
-      const gridHelper = new THREE.GridHelper(12, 24, 0x334155, 0x1e293b);
-      gridHelper.position.y = -0.7;
-      scene.add(gridHelper);
-
-      glbGroup = new THREE.Group();
-      portalGroup = new THREE.Group();
-      rebarGroup = new THREE.Group();
-      portalGroup.add(rebarGroup);
-      scene.add(glbGroup);
-      scene.add(portalGroup);
-
-      const colSize = 0.70;
-      const colHeight = 3.35;
-      const beamSpan = 4.20;
-      const beamWidth = 0.35;
-      const beamDepth = 0.65;
-      const leftColX = -beamSpan / 2;
-      const rightColX = beamSpan / 2;
-
-      const concreteMat = new THREE.MeshStandardMaterial({
-        color: 0x94a3b8,
-        roughness: 0.72,
-        metalness: 0.05,
-        transparent: true,
-        opacity: 0.36,
-        depthWrite: false
-      });
-
-      const concreteEdgeMat = new THREE.LineBasicMaterial({
-        color: 0xe2e8f0,
-        transparent: true,
-        opacity: 0.48
-      });
-
-      function addConcreteBox(w, h, d, x, y, z) {
-        const geo = new THREE.BoxGeometry(w, h, d);
-        const mesh = new THREE.Mesh(geo, concreteMat);
-        mesh.position.set(x, y, z);
-        portalGroup.add(mesh);
-        const line = new THREE.LineSegments(new THREE.EdgesGeometry(geo), concreteEdgeMat);
-        line.position.copy(mesh.position);
-        portalGroup.add(line);
-      }
-
-      addConcreteBox(colSize, colHeight, colSize, leftColX, colHeight / 2, 0);
-      addConcreteBox(colSize, colHeight, colSize, rightColX, colHeight / 2, 0);
-      addConcreteBox(beamSpan + colSize, beamDepth, beamWidth, 0, colHeight - beamDepth / 2, 0);
-
-      const mainRebarMat = new THREE.MeshStandardMaterial({
-        color: 0xf59e0b,
-        roughness: 0.35,
-        metalness: 0.75
-      });
-
-      function buildColumnRebar(cx) {
-        const cover = 0.08;
-        const half = colSize / 2 - cover;
-        const barGeo = new THREE.CylinderGeometry(0.015, 0.015, colHeight - 0.08, 10);
-        const offsets = [];
-        for (let ix = -1; ix <= 1; ix++) {
-          for (let iz = -1; iz <= 1; iz++) {
-            offsets.push([ix * half, iz * half]);
-          }
-        }
-        offsets.push([0, half], [0, -half], [-half, 0]);
-        offsets.forEach(([ox, oz]) => {
-          const bar = new THREE.Mesh(barGeo, mainRebarMat);
-          bar.position.set(cx + ox, colHeight / 2, oz);
-          rebarGroup.add(bar);
-        });
-
-        const hoopEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(half * 2, 0.012, half * 2));
-        const hoopLineMat = new THREE.LineBasicMaterial({ color: 0xfb7185 });
-        for (let y = 0.22; y <= colHeight - 0.15; y += 0.22) {
-          const hoop = new THREE.LineSegments(hoopEdges, hoopLineMat);
-          hoop.position.set(cx, y, 0);
-          rebarGroup.add(hoop);
-        }
-      }
-
-      buildColumnRebar(leftColX);
-      buildColumnRebar(rightColX);
-
-      const yTop = colHeight - 0.08;
-      const yBot = colHeight - beamDepth + 0.08;
-      const totalLen = beamSpan + colSize - 0.1;
-      const beamBarGeo = new THREE.CylinderGeometry(0.015, 0.015, totalLen, 10);
-      beamBarGeo.rotateZ(Math.PI / 2);
-
-      [-0.11, -0.055, 0, 0.055, 0.11].forEach((zo) => {
-        const topBar = new THREE.Mesh(beamBarGeo, mainRebarMat);
-        topBar.position.set(0, yTop, zo);
-        rebarGroup.add(topBar);
-        const botBar = new THREE.Mesh(beamBarGeo, mainRebarMat);
-        botBar.position.set(0, yBot, zo);
-        rebarGroup.add(botBar);
-      });
-
-      const stirrupEdges = new THREE.EdgesGeometry(
-        new THREE.BoxGeometry(0.012, beamDepth - 0.13, beamWidth - 0.1)
-      );
-      const stirrupMatLine = new THREE.LineBasicMaterial({ color: 0xf43f5e });
-      for (let x = -beamSpan / 2 - 0.15; x <= beamSpan / 2 + 0.15; x += 0.24) {
-        const s = new THREE.LineSegments(stirrupEdges, stirrupMatLine);
-        s.position.set(x, colHeight - beamDepth / 2, 0);
-        rebarGroup.add(s);
-      }
-
-      statusText.textContent = 'Memuat pondasi.glb + Portal K1+B1A...';
-
-      const loader = new GLTFLoader();
-      loader.load(
-        './pondasi.glb',
-        (gltf) => {
-          const model = gltf.scene;
-          const rawBox = new THREE.Box3().setFromObject(model);
-          const rawSize = rawBox.getSize(new THREE.Vector3());
-          const maxSpan = Math.max(rawSize.x, rawSize.z) || 1;
-          const scale = (beamSpan + colSize * 1.4) / maxSpan;
-          model.scale.setScalar(scale);
-
-          const scaledBox = new THREE.Box3().setFromObject(model);
-          const center = scaledBox.getCenter(new THREE.Vector3());
-          model.position.x -= center.x;
-          model.position.z -= center.z;
-          model.position.y -= scaledBox.max.y;
-
-          glbGroup.add(model);
-          statusText.textContent = 'Gabungan pondasi.glb + Portal K1+B1A aktif';
-        },
-        undefined,
-        () => {
-          statusText.textContent = 'pondasi.glb tidak termuat — menampilkan Portal K1+B1A';
-        }
-      );
-
-      window.addEventListener('resize', () => {
-        if (!container.clientWidth || !container.clientHeight) return;
-        camera.aspect = container.clientWidth / container.clientHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(container.clientWidth, container.clientHeight);
-      });
-
-      function animate() {
-        requestAnimationFrame(animate);
-        controls.update();
-        renderer.render(scene, camera);
-      }
-      animate();
-    } catch (err) {
-      statusText.textContent = '3D gagal dimuat (cek koneksi/WebGL)';
-      console.error(err);
+      grid.position.y = box.min.y;
     }
 
-    document.getElementById('btn-toggle-glb').addEventListener('click', (e) => {
-      glbVisible = !glbVisible;
-      if (glbGroup) glbGroup.visible = glbVisible;
-      e.target.textContent = `Pondasi: ${glbVisible ? 'ON' : 'OFF'}`;
-    });
+    gltfLoader.load(
+      GLB_URL,
+      (gltf) => {
+        const root = gltf.scene;
 
-    document.getElementById('btn-toggle-portal').addEventListener('click', (e) => {
-      portalVisible = !portalVisible;
-      if (portalGroup) portalGroup.visible = portalVisible;
-      e.target.textContent = `Portal: ${portalVisible ? 'ON' : 'OFF'}`;
-    });
-
-    document.getElementById('btn-rebar-toggle').addEventListener('click', (e) => {
-      rebarVisible = !rebarVisible;
-      if (rebarGroup) rebarGroup.visible = rebarVisible;
-      e.target.textContent = `Tulangan: ${rebarVisible ? 'ON' : 'OFF'}`;
-    });
-
-    let arStream = null;
-    let arActive = false;
-    const arVideo = document.getElementById('ar-video');
-    const sceneSection = document.getElementById('scene-section');
-    const btnArLabel = document.getElementById('btn-ar-label');
-
-    document.getElementById('btn-ar').addEventListener('click', async () => {
-      if (!arActive) {
-        try {
-          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-            arStream = await navigator.mediaDevices.getUserMedia({
-              video: { facingMode: { ideal: 'environment' } },
-              audio: false
-            });
-            arVideo.srcObject = arStream;
-            arVideo.style.display = 'block';
+        // Pastikan material tetap terlihat walau alpha/doubleSided dari ekspor CAD bernilai tidak terduga
+        root.traverse((child) => {
+          if (child.isMesh && child.material) {
+            child.material.side = THREE.DoubleSide;
+            if (child.material.color && child.material.color.getHex() === 0xffffff) {
+              child.material.color.setHex(0xb0b8c4);
+            }
+            if (child.material.opacity === 0) {
+              child.material.opacity = 1;
+              child.material.transparent = false;
+            }
           }
-        } catch (_) {}
-        arActive = true;
-        sceneSection.classList.add('ar-active');
-        btnArLabel.textContent = 'Keluar dari Mode AR';
-        statusText.textContent = 'Mode AR aktif · Arahkan kamera ke ruangan Anda';
-      } else {
-        if (arStream) {
-          arStream.getTracks().forEach((t) => t.stop());
-          arStream = null;
+        });
+
+        scene.add(root);
+        fitCameraToObject(root);
+        setStatus('Pondasi termuat');
+      },
+      (xhr) => {
+        if (xhr.total > 0) {
+          const pct = Math.round((xhr.loaded / xhr.total) * 100);
+          setStatus(`Memuat pondasi.glb... ${pct}%`);
         }
-        arVideo.style.display = 'none';
-        arActive = false;
-        sceneSection.classList.remove('ar-active');
-        btnArLabel.textContent = 'Lihat di Ruangan Anda (AR)';
-        statusText.textContent = 'Gabungan pondasi.glb + Portal K1+B1A aktif';
+      },
+      (err) => {
+        console.error('Gagal memuat pondasi.glb:', err);
+        setStatus(`Gagal memuat ${GLB_URL}. Cek path file & Console (F12).`, true);
       }
+    );
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
     });
 
-    const modalDetail = document.getElementById('modal-detail');
-    const detailContent = document.getElementById('detail-content');
-
-    document.getElementById('btn-detail').addEventListener('click', () => {
-      detailContent.innerHTML = `
-        <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,0.05);margin-bottom:8px;">
-          <strong style="color:#fff;">${state.title}</strong><br/>
-          <span style="color:#9ca3af;">Elevasi: ${state.elev}</span>
-        </div>
-        <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,0.05);margin-bottom:8px;">
-          <strong style="color:#fcd34d;">KOLOM (${state.colLbl})</strong><br/>
-          <strong style="color:#fff;">${state.colVal}</strong> · ${state.colSub}<br/>
-          Hoop: <span style="color:#fff;">${state.hoopVal}</span> (${state.hoopSub})
-        </div>
-        <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,0.05);margin-bottom:8px;">
-          <strong style="color:#fda4af;">BALOK (${state.beamLbl})</strong><br/>
-          <strong style="color:#fff;">${state.beamVal}</strong> · ${state.beamSub}<br/>
-          Sengkang: <span style="color:#fff;">${state.stirrupVal}</span> (${state.stirrupSub})
-        </div>
-        <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,0.05);">
-          <strong style="color:#a5b4fc;">MATERIAL</strong><br/>
-          Mutu Beton: <span style="color:#fff;">${state.fc}</span> (${state.fcSub})<br/>
-          Mutu Baja: <span style="color:#fff;">${state.fy}</span> (${state.fySub})
-        </div>
-      `;
-      modalDetail.classList.add('open');
-    });
-
-    function closeDetail() { modalDetail.classList.remove('open'); }
-    document.getElementById('close-detail').addEventListener('click', closeDetail);
-    document.getElementById('close-detail-btn').addEventListener('click', closeDetail);
-
-    const modalEdit = document.getElementById('modal-edit');
-    const formEdit = document.getElementById('form-edit');
-
-    document.getElementById('btn-edit-spec').addEventListener('click', () => {
-      Object.keys(DEFAULT_DATA).forEach((k) => {
-        if (formEdit[k]) formEdit[k].value = state[k];
-      });
-      modalEdit.classList.add('open');
-    });
-
-    function closeEdit() { modalEdit.classList.remove('open'); }
-    document.getElementById('close-edit').addEventListener('click', closeEdit);
-
-    document.getElementById('btn-reset-spec').addEventListener('click', () => {
-      state = { ...DEFAULT_DATA };
-      renderSpecUI();
-      closeEdit();
-    });
-
-    formEdit.addEventListener('submit', (e) => {
-      e.preventDefault();
-      Object.keys(DEFAULT_DATA).forEach((k) => {
-        if (formEdit[k]) state[k] = formEdit[k].value.trim() || DEFAULT_DATA[k];
-      });
-      renderSpecUI();
-      closeEdit();
-    });
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
   </script>
 </body>
 </html>
